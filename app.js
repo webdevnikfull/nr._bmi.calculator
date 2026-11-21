@@ -7,10 +7,10 @@
   const limits = { height: [50, 260], weight: [10, 500] };
   const factors = { height: 2.54, weight: 0.45359237 };
   const storageKey = 'nr-bmi-language';
-  let language = 'pl';
+  let language = 'en';
   try {
     const saved = localStorage.getItem(storageKey);
-    if (Object.hasOwn(dictionaries, saved)) language = saved;
+    if (['en','pl','de','uk'].includes(saved)) language = saved;
   } catch { /* Language selection still works when storage is unavailable. */ }
 
   let unit = 'metric';
