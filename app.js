@@ -10,7 +10,7 @@
   let language = 'en';
   try {
     const saved = localStorage.getItem(storageKey);
-    if (['en','pl','de','uk'].includes(saved)) language = saved;
+    if (['pl', 'en', 'de', 'es', 'fr', 'uk', 'ru'].includes(saved)) language = saved;
   } catch { /* Language selection still works when storage is unavailable. */ }
 
   let unit = 'metric';
@@ -88,7 +88,37 @@
     }
   }
 
+  const comparisonCopy = {
+    pin:{"pl": "Porównaj", "en": "Compare", "de": "Vergleichen", "es": "Comparar", "fr": "Comparer", "uk": "Порівняти", "ru": "Сравнить"}, clear:{"pl": "Usuń punkt odniesienia", "en": "Clear comparison", "de": "Vergleich löschen", "es": "Borrar comparación", "fr": "Effacer la comparaison", "uk": "Очистити порівняння", "ru": "Сбросить сравнение"}, baseline:{"pl": "Punkt odniesienia", "en": "Reference result", "de": "Referenzergebnis", "es": "Resultado de referencia", "fr": "Résultat de référence", "uk": "Контрольний результат", "ru": "Исходный результат"}
+  };
+  let referenceBMI = null;
+  function renderComparison() {
+    const output = $('#bmi-comparison');
+    const label = key => comparisonCopy[key][language];
+    $('#compare-bmi span').textContent = label('pin');
+    $('#compare-bmi').disabled = !result;
+    $('#clear-bmi-comparison').textContent = label('clear');
+    $('#clear-bmi-comparison').hidden = referenceBMI === null;
+    output.hidden = referenceBMI === null;
+    if (output.hidden) return;
+    const diff = result ? result.bmi - referenceBMI : null;
+    const comparison = diff === null ? '' : ' · Δ ' + new Intl.NumberFormat(dictionaries[language].locale, {
+      maximumFractionDigits: 1, minimumFractionDigits: 1, signDisplay: 'exceptZero'
+    }).format(diff);
+    output.textContent = label('baseline') + ' ' + number(referenceBMI, 1, 1) + comparison;
+  }
+  $('#compare-bmi').addEventListener('click', () => {
+    if (!result) return;
+    referenceBMI = result.bmi;
+    renderComparison();
+  });
+  $('#clear-bmi-comparison').addEventListener('click', () => {
+    referenceBMI = null;
+    renderComparison();
+    ($('#compare-bmi').disabled ? fields.height : $('#compare-bmi')).focus();
+  });
   function renderResult() {
+    renderComparison();
     $('#result').hidden = !result;
     $('#empty-result').hidden = Boolean(result);
     $('#example-label').hidden = (!sample && !simulationBase) || !result;
